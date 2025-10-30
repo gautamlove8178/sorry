@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sorry Marya ❤️</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{overflow:hidden;font-family:'Segoe UI',sans-serif;background:#000;color:#fff;height:100vh}
+  #slideshow{position:fixed;top:0;left:0;width:100%;height:100%;overflow:hidden;z-index:-2}
+  #slideshow img{position:absolute;width:110%;height:110%;object-fit:cover;opacity:0;transition:opacity 2s ease,transform 6s ease}
+  #slideshow img.active{opacity:1;transform:scale(1.15)}
+  .light-leak{position:absolute;top:0;left:0;width:100%;height:100%;background:radial-gradient(circle at 30% 30%, rgba(255,0,128,0.3), transparent 70%);mix-blend-mode:screen;animation:leak 8s infinite;z-index:-1}
+  @keyframes leak{0%{opacity:0.2}50%{opacity:0.6}100%{opacity:0.2}}
+
+  #messageBox{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;font-size:2.2em;font-weight:bold;text-shadow:0 0 20px #ff80d0,0 0 40px #ff40a0;opacity:0;transition:opacity 1.5s ease}
+  #messageBox.show{opacity:1}
+  .heart{position:fixed;font-size:24px;animation:fly 5s linear forwards}
+  @keyframes fly{from{transform:translateY(0) scale(1);opacity:1}to{transform:translateY(-120vh) scale(1.8);opacity:0}}
+
+  #finalHeart{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);width:260px;height:260px;background:radial-gradient(circle at 30% 30%,#ff4da6,#ff1a75);clip-path:path("M130 230 L20 120 A55 55 0 0 1 130 40 A55 55 0 0 1 240 120 Z");transition:transform 1s ease;z-index:10}
+  #finalMsg{position:fixed;bottom:10%;left:50%;transform:translateX(-50%);font-size:1.8em;text-align:center;opacity:0;text-shadow:0 0 12px #fff,0 0 25px #ff7eb3}
+
+  #startBtn{
+    position:absolute;
+    top:50%;left:50%;
+    transform:translate(-50%,-50%);
+    padding:15px 40px;
+    font-size:1.4em;
+    border:none;
+    border-radius:40px;
+    background:linear-gradient(90deg,#ff3b9b,#ff7eb3);
+    color:white;
+    cursor:pointer;
+    box-shadow:0 0 25px #ff7eb3;
+    font-weight:bold;
+    letter-spacing:1px;
+    transition:0.4s;
+  }
+  #startBtn:hover{transform:translate(-50%,-50%) scale(1.1);box-shadow:0 0 35px #ffb3d9;}
+  canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none}
+</style>
+</head>
+<body>
+
+<div id="slideshow">
+  <img src="1.jpg" class="active">
+  <img src="2.jpg">
+  <img src="3.jpg">
+  <img src="4.jpg">
+  <div class="light-leak"></div>
+</div>
+
+<button id="startBtn">Start the Magic 💖</button>
+<audio id="bgMusic" src="sorry.mp3" loop></audio>
+
+<div id="messageBox"></div>
+<div id="finalHeart"></div>
+<div id="finalMsg"></div>
+<canvas id="fireworks"></canvas>
+
+<script>
+const messages=[
+  "Marya... 💫",
+  "Kabhi kabhi pyaar me galti ho jaati hai, lekin mera dil sirf tumme basa hai ❤️",
+  "Tum meri duniya thi, ho, aur rahogi... bas itna yakeen rakhna 💖",
+  "I’m sorry for every doubt, every moment that made you hurt 💔",
+  "Main apne har shak pe pachtata hoon, bas tum ek baar keh do sab theek hai 🥺",
+  "Tumhare bina sab suna suna lagta hai... tum meri rooh ka sukoon ho 💫",
+  "Ab sirf ek cheez chahta hoon — tumhari maafi, aur tumhara ek muskuraana 🌙",
+  "Please ek baar maaf kar do meri jaan 💖 – Love Gautam"
+];
+
+const box=document.getElementById("messageBox");
+const finalHeart=document.getElementById("finalHeart");
+const finalMsg=document.getElementById("finalMsg");
+const startBtn=document.getElementById("startBtn");
+const music=document.getElementById("bgMusic");
+
+let msgIndex=0;
+let started=false;
+
+function showMessage(){
+  if(msgIndex<messages.length){
+    box.textContent=messages[msgIndex];
+    box.classList.add("show");
+    for(let i=0;i<6;i++) setTimeout(spawnHeart, i*300);
+    setTimeout(()=>{box.classList.remove("show")},8000);
+    msgIndex++;
+    setTimeout(showMessage,10000); // increased delay (was 3500)
+  }else{
+    setTimeout(showFinal,2500);
+  }
+}
+
+function spawnHeart(){
+  const h=document.createElement("div");
+  h.className="heart";
+  h.style.left=(Math.random()*80+10)+"%";
+  h.style.bottom="0px";
+  h.textContent=["❤","💖","💕","💘"][Math.floor(Math.random()*4)];
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),5000);
+}
+
+// Slideshow
+let slideIndex=0;
+const slides=document.querySelectorAll("#slideshow img");
+setInterval(()=>{
+  slides[slideIndex].classList.remove("active");
+  slideIndex=(slideIndex+1)%slides.length;
+  slides[slideIndex].classList.add("active");
+},6000);
+
+// Final Heart + Fireworks
+function showFinal(){
+  finalHeart.style.transform="translate(-50%,-50%) scale(1)";
+  setTimeout(()=>{
+    finalMsg.textContent="Bas ab gussa chhod do meri jaan...\nEk kiss de do 💋\n— Tumhara Bestu";
+    finalMsg.style.opacity=1;
+    for(let i=0;i<12;i++) setTimeout(()=>spawnFirework(innerWidth/2,innerHeight/2), i*300);
+  },1200);
+}
+
+// Fireworks
+const canvas=document.getElementById("fireworks");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth; canvas.height=innerHeight;
+let fireworks=[];
+
+function spawnFirework(x,y){
+  const parts=[];
+  for(let i=0;i<40;i++){
+    const angle=Math.random()*2*Math.PI;
+    const speed=Math.random()*5+2;
+    parts.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:80,color:`hsl(${Math.random()*360},100%,60%)`});
+  }
+  fireworks.push(parts);
+}
+
+function drawFireworks(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  fireworks.forEach((fw)=>{
+    fw.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy; p.vy+=0.05; p.life--;
+      ctx.beginPath(); ctx.arc(p.x,p.y,2,0,2*Math.PI);
+      ctx.fillStyle=p.color; ctx.globalAlpha=Math.max(p.life/80,0);
+      ctx.fill();
+    });
+  });
+  fireworks=fireworks.filter(fw=>fw.some(p=>p.life>0));
+  ctx.globalAlpha=1;
+  requestAnimationFrame(drawFireworks);
+}
+drawFireworks();
+
+// Start button click
+startBtn.addEventListener("click",()=>{
+  if(started) return;
+  started=true;
+  startBtn.style.display="none";
+  music.play();
+  showMessage();
+});
+</script>
+</body>
+</html>
